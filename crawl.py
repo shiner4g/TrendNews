@@ -617,8 +617,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       grid.innerHTML = '';
       currentOrder.forEach(function (community, index) {
         const section = (community.sections || {})[currentCategory] || {};
-        // 지면보기를 제공하지 않는 언론사(MBC 등)는 지면 탭에서 카드 자체를 보여주지 않음
-        if (currentCategory === 'newspaper' && section.unavailable) return;
+        // 해당 분야/지면이 없는 언론사(예: MBC의 칼럼·지면)는 카드 자체를 보여주지 않음
+        if (section.unavailable) return;
         const boardUrl = categoryUrl(community.pressId);
         const card = document.createElement('div'); card.className = 'card';
         card.setAttribute('data-idx', String(index)); // 카드를 건너뛰어도 드래그 순서 계산이 맞도록 원래 순번을 기억함
@@ -663,6 +663,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         } else {
           visible = visible.slice(0, currentPostCount);
         }
+        // 보여줄 기사가 없는데 오류도 아니면(내용이 없는 언론사) 카드를 만들지 않음. 오류는 안내 카드로 남김.
+        if (visible.length === 0 && !section.error) return;
         if (visible.length === 0) {
           const empty = document.createElement('div'); empty.className = 'empty-note';
           if (section.unavailable) empty.textContent = isPaper ? '이 언론사는 신문 지면보기가 없습니다.' : '이 언론사에는 해당 분야가 없습니다.';
@@ -688,6 +690,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         }
         grid.appendChild(card);
       });
+      if (!grid.children.length) {
+        const none = document.createElement('div'); none.className = 'empty-note';
+        none.textContent = '이 분야에 표시할 뉴스가 없습니다.';
+        grid.appendChild(none);
+      }
     }
     // ---------- 좌우 스와이프/스크롤로 이전·다음 분야 이동 ----------
     // 터치: 손가락을 왼쪽으로 밀면 다음 분야, 오른쪽으로 밀면 이전 분야.
