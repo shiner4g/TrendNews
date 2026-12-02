@@ -597,7 +597,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
         const el = document.elementFromPoint(e.clientX, e.clientY);
         const targetCard = el && el.closest ? el.closest('.card') : null;
         if (targetCard && targetCard !== card) {
-          const targetIndex = Array.from(grid.children).indexOf(targetCard);
+          const targetIndex = Number(targetCard.getAttribute('data-idx'));
           if (dragSrcIndex !== null && targetIndex !== -1 && targetIndex !== dragSrcIndex) {
             const reordered = currentOrder.slice();
             const moved = reordered.splice(dragSrcIndex, 1)[0];
@@ -617,8 +617,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       grid.innerHTML = '';
       currentOrder.forEach(function (community, index) {
         const section = (community.sections || {})[currentCategory] || {};
+        // 지면보기를 제공하지 않는 언론사(MBC 등)는 지면 탭에서 카드 자체를 보여주지 않음
+        if (currentCategory === 'newspaper' && section.unavailable) return;
         const boardUrl = categoryUrl(community.pressId);
         const card = document.createElement('div'); card.className = 'card';
+        card.setAttribute('data-idx', String(index)); // 카드를 건너뛰어도 드래그 순서 계산이 맞도록 원래 순번을 기억함
         const isCollapsed = collapsedSet.has(community.name);
         if (isCollapsed) card.classList.add('collapsed');
 
