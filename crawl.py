@@ -297,7 +297,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   /* 제목 영역(.tbox)은 최대 3줄. 댓글 수/조회수(.views)는 제목 안에 띄워 놓음(float) */
   .tbox { flex: 1 1 auto; min-width: 0; font-size: var(--post-size); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .tsp { display: none; }
-  .tin .views { float: right; clear: right; margin-left: 8px; line-height: calc(var(--post-size) * 1.4 - 3px); }
+  .tin .views { float: right; clear: right; margin: 1px 0 0 8px; padding: 0 7px; line-height: 1.4; }
   .post-title { color: var(--text); text-decoration: none; word-break: break-word; }
   .paper-filter { max-width: 1620px; margin: 8px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
   .paper-filter[hidden] { display: none; }
@@ -310,8 +310,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   ol.post-list li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 4px; align-items: center; }
   li:has(.thumb) .thumb { grid-column: 1; grid-row: 1 / span 2; }
   li:has(.thumb) .tbox { grid-column: 2; grid-row: 1 / span 2; }
-  li:has(.thumb) .tsp { display: block; float: right; width: 0; height: calc(var(--post-size) * 2.8); }
-  li:has(.thumb) .tin { min-height: calc(var(--post-size) * 4.2); } /* 제목이 짧아도 3줄 높이를 잡아 숫자가 3번째 줄에 오게 함 */
+  li:has(.thumb) .tsp { display: block; float: right; width: 0; visibility: hidden; } /* 빈 글자 2줄 높이의 자리표시: 휴대폰 글자 확대 설정에서도 실제 줄 높이를 그대로 따라감 */
+  li:has(.thumb) .tin { min-height: 4.2em; } /* 제목이 짧아도 3줄 높이를 잡아 숫자가 3번째 줄에 오게 함 */
   li:has(.thumb) .sr-src { grid-column: 2; grid-row: 2; align-self: start; max-width: none; }
   li:has(.thumb):has(.sr-src) .tbox { grid-row: 1; align-self: end; }
   @media (max-width: 480px) { .thumb { width: 132px; height: 88px; } }
@@ -648,7 +648,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     // 제목 상자: 앞쪽의 .tsp(2줄 높이의 빈 띄움)가 숫자를 3번째 줄 오른쪽으로 밀어 내림.
     function titleBox(link, badge) {
-      return '<div class="tbox"><div class="tin"><span class="tsp"></span>' + (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '') + link + '</div></div>';
+      return '<div class="tbox"><div class="tin"><span class="tsp" aria-hidden="true">&nbsp;<br>&nbsp;</span>' + (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '') + link + '</div></div>';
     }
     function render() {
       grid.innerHTML = '';
