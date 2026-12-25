@@ -294,22 +294,27 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   ol.post-list { list-style: none; margin: 0; padding: 6px 0; }
   ol.post-list li { display: flex; align-items: baseline; gap: 8px; padding: 9px 16px; border-bottom: 1px dashed var(--border); }
   ol.post-list li:last-child { border-bottom: none; }
-  .post-title { flex: 1 1 auto; font-size: var(--post-size); color: var(--text); text-decoration: none; line-height: 1.4; white-space: normal; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; }
+  /* 제목 영역(.tbox)은 최대 3줄. 댓글 수/조회수(.views)는 제목 안에 띄워 놓음(float) */
+  .tbox { flex: 1 1 auto; min-width: 0; font-size: var(--post-size); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tsp { display: none; }
+  .tin .views { float: right; clear: right; margin-left: 8px; line-height: calc(var(--post-size) * 1.4 - 3px); }
+  .post-title { color: var(--text); text-decoration: none; word-break: break-word; }
   .paper-filter { max-width: 1620px; margin: 8px auto 0; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
   .paper-filter[hidden] { display: none; }
   .paper-btn { border: 1px solid var(--border); background: var(--card-bg); color: var(--text); border-radius: 12px; padding: 2px 10px; font-size: 13px; line-height: 1.4; cursor: pointer; white-space: nowrap; }
   .paper-btn:hover { border-color: var(--accent); color: var(--accent); }
   .paper-btn.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-  .thumb { display: block; width: 132px; height: 88px; border-radius: 6px; overflow: hidden; background: var(--badge-bg); }
+  .thumb { display: block; width: 152px; height: 101px; border-radius: 6px; overflow: hidden; background: var(--badge-bg); }
   .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  /* 사진이 있는 기사: 왼쪽에 사진, 오른쪽에 제목, 제목 아래에 댓글 수(검색 결과는 언론/분야도) */
-  ol.post-list li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
-  li:has(.thumb) .thumb { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
-  li:has(.thumb) .post-title { grid-column: 2; grid-row: 1; align-self: end; }
-  li:has(.thumb) .views, li:has(.thumb) .sr-src { grid-column: 2; grid-row: 2; align-self: start; justify-self: start; }
-  li:has(.thumb) .sr-src { max-width: none; }
-  li:has(.thumb) .sr-src ~ .views { justify-self: end; }
-  @media (max-width: 480px) { .thumb { width: 104px; height: 69px; } }
+  /* 사진이 있는 기사: 왼쪽에 사진, 오른쪽에 3줄 제목, 숫자는 3번째 줄 맨 오른쪽 (검색 결과는 제목 아래에 언론/분야) */
+  ol.post-list li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
+  li:has(.thumb) .thumb { grid-column: 1; grid-row: 1 / span 2; }
+  li:has(.thumb) .tbox { grid-column: 2; grid-row: 1 / span 2; }
+  li:has(.thumb) .tsp { display: block; float: right; width: 0; height: calc(var(--post-size) * 2.8); }
+  li:has(.thumb) .tin { min-height: calc(var(--post-size) * 4.2); } /* 제목이 짧아도 3줄 높이를 잡아 숫자가 3번째 줄에 오게 함 */
+  li:has(.thumb) .sr-src { grid-column: 2; grid-row: 2; align-self: start; max-width: none; }
+  li:has(.thumb):has(.sr-src) .tbox { grid-row: 1; align-self: end; }
+  @media (max-width: 480px) { .thumb { width: 120px; height: 80px; } }
   .post-title:hover { color: var(--accent); text-decoration: underline; }
   .post-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
   .views { flex: 0 0 auto; font-size: calc(var(--post-size) - 2px); color: var(--accent); background: var(--badge-bg); border-radius: 10px; padding: 1px 7px; font-weight: 600; min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -641,6 +646,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       if (!post.img) return '';
       return '<a class="thumb" href="' + escapeAttr(post.url) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="' + escapeAttr(post.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>';
     }
+    // 제목 상자: 앞쪽의 .tsp(2줄 높이의 빈 띄움)가 숫자를 3번째 줄 오른쪽으로 밀어 내림.
+    function titleBox(link, badge) {
+      return '<div class="tbox"><div class="tin"><span class="tsp"></span>' + (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '') + link + '</div></div>';
+    }
     function render() {
       grid.innerHTML = '';
       currentOrder.forEach(function (community, index) {
@@ -711,7 +720,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
             else if (isPaper) badge = post.page ? post.page + '면' : '';
             else if (post.comments != null) badge = String(post.comments);
             else badge = post.time || '';
-            li.innerHTML = '<a class="post-title" href="' + escapeAttr(post.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeAttr(post.title) + '">' + escapeHtml(post.title) + '</a>' + (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '') + thumbHtml(post);
+            li.innerHTML = titleBox('<a class="post-title" href="' + escapeAttr(post.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeAttr(post.title) + '">' + escapeHtml(post.title) + '</a>', badge) + thumbHtml(post);
             list.appendChild(li);
           });
           card.appendChild(list);
@@ -883,8 +892,8 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           const li = document.createElement('li');
           const badge = searchBadge(it.post, it.catKey);
           li.innerHTML = '<span class="sr-src"><span class="sr-outlet">' + escapeHtml(it.outlet) + '</span><span class="sr-cats">' + escapeHtml(it.cats[0]) + '</span></span>' +
-            '<a class="post-title" href="' + escapeAttr(it.post.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeAttr(it.post.title) + '">' + highlight(String(it.post.title || ''), terms) + '</a>' +
-            (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '') + thumbHtml({ url: it.post.url, img: it.img });
+            titleBox('<a class="post-title" href="' + escapeAttr(it.post.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeAttr(it.post.title) + '">' + highlight(String(it.post.title || ''), terms) + '</a>', badge) +
+            thumbHtml({ url: it.post.url, img: it.img });
           list.appendChild(li);
         });
         card.appendChild(list);
