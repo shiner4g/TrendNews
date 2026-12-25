@@ -280,7 +280,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; transition: opacity 0.15s, border-color 0.15s; }
   .card.dragging { opacity: 0.4; }
   .card.drag-over { border-color: var(--accent); }
-  .card-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--card-bg) 92%, var(--text)); cursor: pointer; }
+  .card-header { padding: 14px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--card-bg) 92%, var(--text)); cursor: pointer; }
   .card-header:hover { background: color-mix(in srgb, var(--card-bg) 85%, var(--text)); }
   .card-header:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .drag-handle { flex: 0 0 auto; color: var(--text-sub); font-size: 16px; letter-spacing: -1px; user-select: none; cursor: grab; touch-action: none; }
@@ -292,7 +292,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .toggle-icon { flex: 0 0 auto; color: var(--text-sub); font-size: 14px; padding: 2px 4px; line-height: 1; }
   .card.collapsed .post-list, .card.collapsed .empty-note { display: none; }
   ol.post-list { list-style: none; margin: 0; padding: 6px 0; }
-  ol.post-list li { display: flex; align-items: baseline; gap: 8px; padding: 9px 16px; border-bottom: 1px dashed var(--border); }
+  ol.post-list li { display: flex; align-items: baseline; gap: 8px; padding: 9px 8px; border-bottom: 1px dashed var(--border); }
   ol.post-list li:last-child { border-bottom: none; }
   /* 제목 영역(.tbox)은 최대 3줄. 댓글 수/조회수(.views)는 제목 안에 띄워 놓음(float) */
   .tbox { flex: 1 1 auto; min-width: 0; font-size: var(--post-size); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -304,17 +304,17 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .paper-btn { border: 1px solid var(--border); background: var(--card-bg); color: var(--text); border-radius: 12px; padding: 2px 10px; font-size: 13px; line-height: 1.4; cursor: pointer; white-space: nowrap; }
   .paper-btn:hover { border-color: var(--accent); color: var(--accent); }
   .paper-btn.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-  .thumb { display: block; width: 152px; height: 101px; border-radius: 6px; overflow: hidden; background: var(--badge-bg); }
+  .thumb { display: block; width: 167px; height: 111px; border-radius: 6px; overflow: hidden; background: var(--badge-bg); }
   .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
   /* 사진이 있는 기사: 왼쪽에 사진, 오른쪽에 3줄 제목, 숫자는 3번째 줄 맨 오른쪽 (검색 결과는 제목 아래에 언론/분야) */
-  ol.post-list li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 4px; align-items: center; }
+  ol.post-list li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 4px; align-items: center; }
   li:has(.thumb) .thumb { grid-column: 1; grid-row: 1 / span 2; }
   li:has(.thumb) .tbox { grid-column: 2; grid-row: 1 / span 2; }
   li:has(.thumb) .tsp { display: block; float: right; width: 0; height: calc(var(--post-size) * 2.8); }
   li:has(.thumb) .tin { min-height: calc(var(--post-size) * 4.2); } /* 제목이 짧아도 3줄 높이를 잡아 숫자가 3번째 줄에 오게 함 */
   li:has(.thumb) .sr-src { grid-column: 2; grid-row: 2; align-self: start; max-width: none; }
   li:has(.thumb):has(.sr-src) .tbox { grid-row: 1; align-self: end; }
-  @media (max-width: 480px) { .thumb { width: 120px; height: 80px; } }
+  @media (max-width: 480px) { .thumb { width: 132px; height: 88px; } }
   .post-title:hover { color: var(--accent); text-decoration: underline; }
   .post-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
   .views { flex: 0 0 auto; font-size: calc(var(--post-size) - 2px); color: var(--accent); background: var(--badge-bg); border-radius: 10px; padding: 1px 7px; font-weight: 600; min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
