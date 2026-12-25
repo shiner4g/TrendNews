@@ -56,6 +56,16 @@ def strip_tags(s):
     return decode_entities(re.sub(r"<[^>]+>", "", s)).strip()
 
 
+def thumb_url(chunk, frame_class):
+    # 기사 항목(chunk) 안의 frame_class 영역에 있는 썸네일 주소. 사진이 없는 기사는 None.
+    # 화면 아래쪽 기사는 지연 로딩이라 src에는 빈 그림이 있고 진짜 주소는 data-src에 있음(둘 다 잡힘).
+    # 이미지는 저장하지 않고 네이버 이미지 서버 주소만 담아두며, 크기는 작은 것(212x140)으로 통일함.
+    m = re.search(r'class="' + frame_class + r'">\s*<img [^>]*?src="(https://[^"]*pstatic\.net/[^"]+)"', chunk)
+    if not m:
+        return None
+    return decode_entities(m.group(1)).split("?")[0] + "?type=nf212_140"
+
+
 def parse_naver_press(h):
     # 언론사 단독 랭킹 페이지엔 탭(많이 본/댓글 많은/섹션별)마다
     # <div class="press_ranking_box">가 여러 개 들어있는데, "많이 본 랭킹"이라는
@@ -91,6 +101,7 @@ def parse_naver_press(h):
                 "url": decode_entities(url_m.group(1)),
                 "comments": 0,
                 "views": views,
+                "img": thumb_url(chunk, "list_img"),
             }
         )
     return posts
@@ -112,6 +123,7 @@ def parse_press_edit(h):
                 "url": decode_entities(url_m.group(1)),
                 "views": None,
                 "time": time_m.group(1).strip() if time_m else None,
+                "img": thumb_url(chunk.split("</li>")[0], "press_edit_news_thumb"),
             }
         )
     return posts
@@ -176,6 +188,7 @@ def parse_newspaper(h):
                     "page": label,
                     "pageNo": num,
                     "main": sec == first_sec,
+                    "img": thumb_url(li.split("</li>")[0], "newspaper_img_frame"),
                 }
             )
     return posts
@@ -287,6 +300,10 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .paper-btn { border: 1px solid var(--border); background: var(--card-bg); color: var(--text); border-radius: 12px; padding: 2px 10px; font-size: 13px; line-height: 1.4; cursor: pointer; white-space: nowrap; }
   .paper-btn:hover { border-color: var(--accent); color: var(--accent); }
   .paper-btn.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+  .thumb { flex: 0 0 auto; align-self: center; display: block; width: 84px; height: 56px; border-radius: 6px; overflow: hidden; background: var(--badge-bg); }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  ol.post-list li:has(.thumb) { align-items: center; }
+  @media (max-width: 480px) { .thumb { width: 60px; height: 42px; } }
   .post-title:hover { color: var(--accent); text-decoration: underline; }
   .post-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
   .views { flex: 0 0 auto; font-size: calc(var(--post-size) - 2px); color: var(--accent); background: var(--badge-bg); border-radius: 10px; padding: 1px 7px; font-weight: 600; min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -613,6 +630,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
       handle.addEventListener('pointercancel', endDrag);
     }
 
+    // 기사에 사진이 있으면 작은 썸네일을 붙임. 불러오지 못하면 자리째 없앰.
+    function thumbHtml(post) {
+      if (!post.img) return '';
+      return '<a class="thumb" href="' + escapeAttr(post.url) + '" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="' + escapeAttr(post.img) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></a>';
+    }
     function render() {
       grid.innerHTML = '';
       currentOrder.forEach(function (community, index) {
@@ -683,7 +705,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
             else if (isPaper) badge = post.page ? post.page + '면' : '';
             else if (post.comments != null) badge = String(post.comments);
             else badge = post.time || '';
-            li.innerHTML = '<a class="post-title" href="' + escapeAttr(post.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeAttr(post.title) + '">' + escapeHtml(post.title) + '</a>' + (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '');
+            li.innerHTML = '<a class="post-title" href="' + escapeAttr(post.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeAttr(post.title) + '">' + escapeHtml(post.title) + '</a>' + (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '') + thumbHtml(post);
             list.appendChild(li);
           });
           card.appendChild(list);
@@ -789,6 +811,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
               item.post = post; // 댓글 수/조회수가 있는 쪽 정보를 대표로 씀
               item.catKey = c[0];
             }
+            if (!item.img && post.img) item.img = post.img; // 같은 기사의 다른 분야 항목에만 사진이 있는 경우
             if (item.cats.indexOf(c[1]) === -1) item.cats.push(c[1]);
           });
         });
@@ -855,7 +878,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
           const badge = searchBadge(it.post, it.catKey);
           li.innerHTML = '<span class="sr-src"><span class="sr-outlet">' + escapeHtml(it.outlet) + '</span><span class="sr-cats">' + escapeHtml(it.cats[0]) + '</span></span>' +
             '<a class="post-title" href="' + escapeAttr(it.post.url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeAttr(it.post.title) + '">' + highlight(String(it.post.title || ''), terms) + '</a>' +
-            (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '');
+            (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '') + thumbHtml({ url: it.post.url, img: it.img });
           list.appendChild(li);
         });
         card.appendChild(list);
