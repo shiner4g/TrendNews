@@ -59,11 +59,11 @@ def strip_tags(s):
 def thumb_url(chunk, frame_class):
     # 기사 항목(chunk) 안의 frame_class 영역에 있는 썸네일 주소. 사진이 없는 기사는 None.
     # 화면 아래쪽 기사는 지연 로딩이라 src에는 빈 그림이 있고 진짜 주소는 data-src에 있음(둘 다 잡힘).
-    # 이미지는 저장하지 않고 네이버 이미지 서버 주소만 담아두며, 크기는 작은 것(212x140)으로 통일함.
+    # 이미지는 저장하지 않고 네이버 이미지 서버 주소만 담아두며, 크기는 264x176으로 통일함(휴대폰에서도 흐리지 않은 정도).
     m = re.search(r'class="' + frame_class + r'">\s*<img [^>]*?src="(https://[^"]*pstatic\.net/[^"]+)"', chunk)
     if not m:
         return None
-    return decode_entities(m.group(1)).split("?")[0] + "?type=nf212_140"
+    return decode_entities(m.group(1)).split("?")[0] + "?type=nf264_176"
 
 
 def parse_naver_press(h):
@@ -300,10 +300,16 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   .paper-btn { border: 1px solid var(--border); background: var(--card-bg); color: var(--text); border-radius: 12px; padding: 2px 10px; font-size: 13px; line-height: 1.4; cursor: pointer; white-space: nowrap; }
   .paper-btn:hover { border-color: var(--accent); color: var(--accent); }
   .paper-btn.active { border-color: var(--accent); color: var(--accent); font-weight: 700; }
-  .thumb { flex: 0 0 auto; align-self: center; display: block; width: 84px; height: 56px; border-radius: 6px; overflow: hidden; background: var(--badge-bg); }
+  .thumb { display: block; width: 132px; height: 88px; border-radius: 6px; overflow: hidden; background: var(--badge-bg); }
   .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  ol.post-list li:has(.thumb) { align-items: center; }
-  @media (max-width: 480px) { .thumb { width: 60px; height: 42px; } }
+  /* 사진이 있는 기사: 왼쪽에 사진, 오른쪽에 제목, 제목 아래에 댓글 수(검색 결과는 언론/분야도) */
+  ol.post-list li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; row-gap: 6px; }
+  li:has(.thumb) .thumb { grid-column: 1; grid-row: 1 / span 2; align-self: center; }
+  li:has(.thumb) .post-title { grid-column: 2; grid-row: 1; align-self: end; }
+  li:has(.thumb) .views, li:has(.thumb) .sr-src { grid-column: 2; grid-row: 2; align-self: start; justify-self: start; }
+  li:has(.thumb) .sr-src { max-width: none; }
+  li:has(.thumb) .sr-src ~ .views { justify-self: end; }
+  @media (max-width: 480px) { .thumb { width: 104px; height: 69px; } }
   .post-title:hover { color: var(--accent); text-decoration: underline; }
   .post-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
   .views { flex: 0 0 auto; font-size: calc(var(--post-size) - 2px); color: var(--accent); background: var(--badge-bg); border-radius: 10px; padding: 1px 7px; font-weight: 600; min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
