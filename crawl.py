@@ -296,6 +296,9 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   ol.post-list li:last-child { border-bottom: none; }
   /* 제목 영역(.tbox)은 최대 3줄. 댓글 수/조회수(.views)는 제목 안에 띄워 놓음(float) */
   .tbox { flex: 1 1 auto; min-width: 0; font-size: var(--post-size); line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .twrap { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+  .twrap > * { grid-area: 1 / 1; min-width: 0; }
+  .tghost { display: none; font-size: var(--post-size); line-height: 1.4; visibility: hidden; }
   .tsp { display: none; }
   .tin .views { float: right; clear: right; margin: 1px 0 0 8px; padding: 0 7px; line-height: 1.4; }
   .post-title { color: var(--text); text-decoration: none; word-break: break-word; }
@@ -309,11 +312,11 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
   /* 사진이 있는 기사: 왼쪽에 사진, 오른쪽에 3줄 제목, 숫자는 3번째 줄 맨 오른쪽 (검색 결과는 제목 아래에 언론/분야) */
   ol.post-list li:has(.thumb) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; row-gap: 4px; align-items: center; }
   li:has(.thumb) .thumb { grid-column: 1; grid-row: 1 / span 2; }
-  li:has(.thumb) .tbox { grid-column: 2; grid-row: 1 / span 2; }
+  li:has(.thumb) .twrap { grid-column: 2; grid-row: 1 / span 2; }
+  li:has(.thumb) .tghost { display: block; } /* 빈 글자 3줄: 제목이 짧아도 칸 높이를 실제 3줄로 잡음(휴대폰 글자 확대에도 같이 커짐) */
   li:has(.thumb) .tsp { display: block; float: right; width: 0; visibility: hidden; } /* 빈 글자 2줄 높이의 자리표시: 휴대폰 글자 확대 설정에서도 실제 줄 높이를 그대로 따라감 */
-  li:has(.thumb) .tin { min-height: 4.2em; } /* 제목이 짧아도 3줄 높이를 잡아 숫자가 3번째 줄에 오게 함 */
   li:has(.thumb) .sr-src { grid-column: 2; grid-row: 2; align-self: start; max-width: none; }
-  li:has(.thumb):has(.sr-src) .tbox { grid-row: 1; align-self: end; }
+  li:has(.thumb):has(.sr-src) .twrap { grid-row: 1; align-self: end; }
   @media (max-width: 480px) { .thumb { width: 132px; height: 88px; } }
   .post-title:hover { color: var(--accent); text-decoration: underline; }
   .post-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
@@ -648,7 +651,7 @@ PAGE_TEMPLATE = """<!DOCTYPE html>
     }
     // 제목 상자: 앞쪽의 .tsp(2줄 높이의 빈 띄움)가 숫자를 3번째 줄 오른쪽으로 밀어 내림.
     function titleBox(link, badge) {
-      return '<div class="tbox"><div class="tin"><span class="tsp" aria-hidden="true">&nbsp;<br>&nbsp;</span>' + (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '') + link + '</div></div>';
+      return '<div class="twrap"><span class="tghost" aria-hidden="true">&nbsp;<br>&nbsp;<br>&nbsp;</span><div class="tbox"><div class="tin"><span class="tsp" aria-hidden="true">&nbsp;<br>&nbsp;</span>' + (badge !== '' ? '<span class="views">' + escapeHtml(badge) + '</span>' : '') + link + '</div></div></div>';
     }
     function render() {
       grid.innerHTML = '';
